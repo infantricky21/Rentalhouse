@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RentEase — Rental Management</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1a2e;
+    --paper: #f5f0e8;
+    --cream: #faf7f2;
+    --accent: #c9483a;
+    --accent2: #e8845a;
+    --muted: #7a7468;
+    --border: #ddd8cc;
+    --success: #3a7c5c;
+    --card-shadow: 0 4px 24px rgba(26,26,46,0.10);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* ─── HEADER ─────────────────────────────── */
+  header {
+    background: var(--ink);
+    padding: 0 5%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.5rem;
+    color: var(--paper);
+    letter-spacing: -0.02em;
+  }
+  .logo span { color: var(--accent2); font-style: italic; }
+  .tab-nav { display: flex; gap: 4px; }
+  .tab-btn {
+    background: none;
+    border: none;
+    color: rgba(245,240,232,0.5);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    padding: 6px 16px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+  .tab-btn.active, .tab-btn:hover {
+    background: rgba(245,240,232,0.12);
+    color: var(--paper);
+  }
+  .tab-btn.active { background: var(--accent); color: white; }
+
+  /* ─── LAYOUT ──────────────────────────────── */
+  main { max-width: 1100px; margin: 0 auto; padding: 40px 5% 80px; }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* ─── HERO BAR ────────────────────────────── */
+  .hero-bar {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 36px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 20px;
+  }
+  .hero-bar h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.4rem;
+    font-weight: 400;
+    line-height: 1.1;
+    color: var(--ink);
+  }
+  .hero-bar h2 em { color: var(--accent); font-style: italic; }
+  .hero-bar p { color: var(--muted); font-size: 0.9rem; margin-top: 6px; }
+
+  /* ─── CARDS ───────────────────────────────── */
+  .card {
+    background: white;
+    border-radius: 16px;
+    padding: 32px;
+    box-shadow: var(--card-shadow);
+    border: 1px solid var(--border);
+    margin-bottom: 28px;
+    animation: fadeUp 0.4s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .card-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.25rem;
+    margin-bottom: 24px;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card-title .icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    background: var(--paper);
+    display: grid; place-items: center;
+    font-size: 1rem;
+  }
+
+  /* ─── FORM GRID ───────────────────────────── */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.full { grid-column: 1 / -1; }
+  label.field-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  input[type=text], input[type=number], input[type=email], input[type=tel], select {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    color: var(--ink);
+    background: var(--cream);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+  input:focus, select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(201,72,58,0.1);
+    background: white;
+  }
+  select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237a7468' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+
+  /* ─── FILE UPLOAD ─────────────────────────── */
+  .upload-zone {
+    border: 2px dashed var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--cream);
+    position: relative;
+  }
+  .upload-zone:hover, .upload-zone.drag { border-color: var(--accent); background: rgba(201,72,58,0.04); }
+  .upload-zone input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+  .upload-zone .upload-icon { font-size: 1.6rem; margin-bottom: 6px; }
+  .upload-zone p { font-size: 0.82rem; color: var(--muted); }
+  .upload-zone p strong { color: var(--accent); }
+  .file-preview { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+  .file-thumb {
+    width: 64px; height: 64px;
+    border-radius: 8px;
+    object-fit: cover;
+    border: 1.5px solid var(--border);
+  }
+  .pdf-badge {
+    background: var(--accent);
+    color: white;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 4px;
+    letter-spacing: 0.05em;
+  }
+
+  /* ─── CHECKBOX AGREE ──────────────────────── */
+  .agree-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    background: var(--cream);
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    margin-top: 4px;
+  }
+  .agree-row input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
+  .agree-row label { font-size: 0.88rem; color: var(--ink); cursor: pointer; }
+
+  /* ─── BUTTONS ─────────────────────────────── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 22px;
+    border: none;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.01em;
+  }
+  .btn-primary { background: var(--accent); color: white; }
+  .btn-primary:hover { background: #b03d30; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(201,72,58,0.3); }
+  .btn-ghost { background: transparent; border: 1.5px solid var(--border); color: var(--ink); }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-danger { background: transparent; border: 1.5px solid #f5c6c3; color: var(--accent); font-size: 0.8rem; padding: 6px 12px; border-radius: 6px; }
+  .btn-danger:hover { background: var(--accent); color: white; }
+  .btn-sm { padding: 6px 14px; font-size: 0.8rem; }
+  .form-actions { display: flex; gap: 12px; margin-top: 24px; align-items: center; }
+
+  /* ─── TABLE ───────────────────────────────── */
+  .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; }
+  thead tr { background: var(--ink); }
+  th {
+    padding: 12px 16px;
+    text-align: left;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: rgba(245,240,232,0.7);
+  }
+  td {
+    padding: 14px 16px;
+    font-size: 0.88rem;
+    color: var(--ink);
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr { transition: background 0.15s; }
+  tbody tr:hover { background: var(--cream); }
+  .empty-row td { text-align: center; padding: 40px; color: var(--muted); font-size: 0.95rem; }
+
+  /* ─── BADGES ──────────────────────────────── */
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .badge-vacant { background: #e8f5ee; color: var(--success); }
+  .badge-occupied { background: #fde8e6; color: var(--accent); }
+
+  /* ─── PROPERTY IMAGE ──────────────────────── */
+  .prop-thumb {
+    width: 44px; height: 44px;
+    border-radius: 8px;
+    object-fit: cover;
+    border: 1.5px solid var(--border);
+    display: block;
+  }
+  .prop-thumb-placeholder {
+    width: 44px; height: 44px;
+    border-radius: 8px;
+    background: var(--paper);
+    border: 1.5px dashed var(--border);
+    display: grid; place-items: center;
+    font-size: 1.1rem;
+    color: var(--muted);
+  }
+
+  /* ─── DISCLAIMER ──────────────────────────── */
+  .disclaimer {
+    background: white;
+    border-left: 4px solid var(--accent);
+    border-radius: 0 12px 12px 0;
+    padding: 28px 32px;
+    box-shadow: var(--card-shadow);
+  }
+  .disclaimer h4 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.1rem;
+    margin-bottom: 6px;
+    color: var(--ink);
+  }
+  .disclaimer p, .disclaimer li { font-size: 0.85rem; color: var(--muted); line-height: 1.7; }
+  .disclaimer ul { padding-left: 16px; margin-top: 6px; }
+  .disclaimer .disclaimer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 20px; }
+
+  /* ─── STATS ROW ───────────────────────────── */
+  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px; }
+  .stat-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    box-shadow: var(--card-shadow);
+  }
+  .stat-card .stat-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem;
+    color: var(--ink);
+    line-height: 1;
+  }
+  .stat-card .stat-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 4px; }
+
+  /* ─── TOAST ───────────────────────────────── */
+  #toast {
+    position: fixed;
+    bottom: 32px; right: 32px;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    font-weight: 500;
+    box-shadow: 0 8px 24px rgba(26,26,46,0.25);
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  #toast.show { transform: translateY(0); opacity: 1; }
+
+  @media (max-width: 640px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .stats-row { grid-template-columns: 1fr; }
+    .disclaimer .disclaimer-grid { grid-template-columns: 1fr; }
+    .hero-bar { flex-direction: column; align-items: flex-start; gap: 8px; }
+    header { padding: 0 4%; }
+    .tab-btn { padding: 6px 10px; font-size: 0.75rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Rent<span>Ease</span></div>
+  <nav class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab('landlord', this)">🏠 Landlord</button>
+    <button class="tab-btn" onclick="switchTab('tenant', this)">👤 Tenant</button>
+    <button class="tab-btn" onclick="switchTab('listings', this)">📋 Listings</button>
+    <button class="tab-btn" onclick="switchTab('profiles', this)">🪪 Profiles</button>
+  </nav>
+</header>
+
+<main>
+
+  <!-- ═══ LANDLORD TAB ════════════════════════ -->
+  <section id="tab-landlord" class="section active">
+    <div class="hero-bar">
+      <div>
+        <h2>List your <em>property</em></h2>
+        <p>Add details and upload photos to attract the right tenants.</p>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-num" id="stat-total">0</div>
+        <div class="stat-label">Total Properties</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-vacant">0</div>
+        <div class="stat-label">Vacant</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-occupied">0</div>
+        <div class="stat-label">Occupied</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">🏘️</span> Add Property</div>
+      <div class="form-grid">
+        <div class="form-group full">
+          <label class="field-label">Address</label>
+          <input type="text" id="address" placeholder="123 Main Street, City">
+        </div>
+        <div class="form-group">
+          <label class="field-label">Monthly Rent (₹)</label>
+          <input type="number" id="rent" placeholder="15000" min="0">
+        </div>
+        <div class="form-group">
+          <label class="field-label">Bedrooms</label>
+          <input type="number" id="bedrooms" placeholder="2" min="1" max="20">
+        </div>
+        <div class="form-group">
+          <label class="field-label">Tenant Type Preferred</label>
+          <select id="tenantType">
+            <option value="">Select type…</option>
+            <option>Single</option>
+            <option>Bachelor</option>
+            <option>Bachelorette</option>
+            <option>Family</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="field-label">Status</label>
+          <select id="propStatus">
+            <option value="Vacant">Vacant</option>
+            <option value="Occupied">Occupied</option>
+          </select>
+        </div>
+
+        <!-- IMAGE UPLOAD -->
+        <div class="form-group full">
+          <label class="field-label">Property Images</label>
+          <div class="upload-zone" id="imgZone">
+            <input type="file" id="propImages" accept="image/*" multiple onchange="previewImages()">
+            <div class="upload-icon">🖼️</div>
+            <p><strong>Click to upload</strong> or drag & drop</p>
+            <p>JPG, PNG, WEBP — up to 5 photos</p>
+          </div>
+          <div class="file-preview" id="imgPreview"></div>
+        </div>
+
+        <!-- PDF UPLOAD -->
+        <div class="form-group full">
+          <label class="field-label">Agreement PDF</label>
+          <div class="upload-zone" id="pdfZone">
+            <input type="file" id="pdfFile" accept="application/pdf" onchange="previewPDF()">
+            <div class="upload-icon">📄</div>
+            <p><strong>Click to upload</strong> agreement document</p>
+            <p>PDF only</p>
+          </div>
+          <div id="pdfPreview"></div>
+        </div>
+
+        <div class="form-group full">
+          <div class="agree-row">
+            <input type="checkbox" id="agreeLandlord">
+            <label for="agreeLandlord">I have read and agree to the <strong>Terms & Conditions</strong> for landlords</label>
+          </div>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" onclick="addProperty()">＋ Add Property</button>
+        <button class="btn btn-ghost" onclick="clearPropertyForm()">Clear</button>
+      </div>
+    </div>
+
+    <!-- Properties Table -->
+    <div class="card">
+      <div class="card-title"><span class="icon">📋</span> Your Properties</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Photo</th>
+              <th>ID</th>
+              <th>Address</th>
+              <th>Rent</th>
+              <th>BHK</th>
+              <th>Type</th>
+              <th>Status</th>
+              <th>PDF</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="propertyTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ TENANT TAB ═══════════════════════════ -->
+  <section id="tab-tenant" class="section">
+    <div class="hero-bar">
+      <div>
+        <h2>Register as a <em>tenant</em></h2>
+        <p>Create your profile to connect with landlords.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">👤</span> Tenant Registration</div>
+      <p style="font-size:0.85rem;color:var(--muted);margin-bottom:20px;padding:10px 14px;background:rgba(201,72,58,0.06);border-radius:8px;border-left:3px solid var(--accent);">
+        🔓 Your profile will be <strong>fully visible to landlords</strong> so they can verify your details before renting.
+      </p>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="field-label">Full Name</label>
+          <input type="text" id="tName" placeholder="Raj Kumar">
+        </div>
+        <div class="form-group">
+          <label class="field-label">Gender</label>
+          <select id="tGender">
+            <option value="">Select gender…</option>
+            <option>Male</option>
+            <option>Female</option>
+            <option>Other</option>
+            <option>Prefer not to say</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="field-label">Email</label>
+          <input type="email" id="tEmail" placeholder="raj@email.com">
+        </div>
+        <div class="form-group">
+          <label class="field-label">Phone Number</label>
+          <input type="tel" id="tPhone" placeholder="+91 9876543210">
+        </div>
+        <div class="form-group">
+          <label class="field-label">Native / Hometown</label>
+          <input type="text" id="tNative" placeholder="Chennai, Tamil Nadu">
+        </div>
+        <div class="form-group">
+          <label class="field-label">Occupation</label>
+          <input type="text" id="tOccupation" placeholder="Software Engineer">
+        </div>
+        <div class="form-group full">
+          <label class="field-label">Profile Photo (optional)</label>
+          <div class="upload-zone" id="tPhotoZone" style="padding:14px;">
+            <input type="file" id="tPhoto" accept="image/*" onchange="previewTenantPhoto()">
+            <div class="upload-icon" style="font-size:1.2rem;">🤳</div>
+            <p><strong>Click to upload</strong> a profile photo</p>
+          </div>
+          <div id="tPhotoPreview"></div>
+        </div>
+        <div class="form-group full">
+          <div class="agree-row">
+            <input type="checkbox" id="agreeTenant">
+            <label for="agreeTenant">I understand my profile will be <strong>visible to landlords</strong> and agree to the Terms & Conditions</label>
+          </div>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" onclick="addTenant()">Register</button>
+        <button class="btn btn-ghost" onclick="clearTenantForm()">Clear</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">👥</span> Registered Tenants</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Photo</th>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Gender</th>
+              <th>Native</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Occupation</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="tenantTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ LISTINGS TAB ══════════════════════════ -->
+  <section id="tab-listings" class="section">
+    <div class="hero-bar">
+      <div>
+        <h2>Available <em>listings</em></h2>
+        <p>Browse all vacant properties.</p>
+      </div>
+    </div>
+    <div id="listingsGrid" class="listings-grid"></div>
+  </section>
+
+  <!-- ═══ TENANT PROFILES TAB (for landlords) ══ -->
+  <section id="tab-profiles" class="section">
+    <div class="hero-bar">
+      <div>
+        <h2>Tenant <em>profiles</em></h2>
+        <p>All registered tenant details — fully visible to landlords for verification.</p>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:24px;padding:12px 16px;background:white;border-radius:10px;border:1px solid var(--border);box-shadow:var(--card-shadow);">
+      <span style="font-size:1.1rem;">🔍</span>
+      <input type="text" id="profileSearch" placeholder="Search by name, native, occupation…" oninput="renderProfiles()" style="border:none;background:none;flex:1;font-size:0.95rem;outline:none;padding:0;">
+    </div>
+    <div id="profilesGrid"></div>
+  </section>
+
+  <!-- PROFILE DETAIL MODAL -->
+  <div id="profileModal" style="display:none;position:fixed;inset:0;background:rgba(26,26,46,0.55);z-index:500;backdrop-filter:blur(4px);align-items:center;justify-content:center;">
+    <div id="profileModalContent" style="background:white;border-radius:20px;padding:36px;max-width:480px;width:90%;position:relative;box-shadow:0 20px 60px rgba(26,26,46,0.25);animation:fadeUp 0.3s ease;"></div>
+  </div>
+
+  <!-- DISCLAIMER -->
+  <div class="disclaimer">
+    <h4>⚖️ Disclaimer & Terms</h4>
+    <p>Information provided is submitted by tenants and landlords. RentEase is not responsible for disputes or issues between parties.</p>
+    <div class="disclaimer-grid">
+      <div>
+        <h4>For Tenants</h4>
+        <ul>
+          <li>Security deposit must equal minimum 4 months' rent.</li>
+          <li>Give at least 1 month's notice before vacating.</li>
+          <li>Rent is due from the agreement confirmation date.</li>
+        </ul>
+      </div>
+      <div>
+        <h4>For Landlords</h4>
+        <ul>
+          <li>Advance should not exceed 4 months' rent.</li>
+          <li>Give at least 4 months' notice before asking tenant to vacate.</li>
+          <li>Return advance on time.</li>
+          <li>Maintenance must not disturb tenants.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<style>
+  .listings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+  .profiles-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+  .profile-card {
+    background: white;
+    border-radius: 16px;
+    padding: 24px;
+    border: 1px solid var(--border);
+    box-shadow: var(--card-shadow);
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    animation: fadeUp 0.35s ease both;
+    position: relative;
+    overflow: hidden;
+  }
+  .profile-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+  }
+  .profile-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(26,26,46,0.13); }
+  .profile-avatar {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--paper);
+    box-shadow: 0 2px 8px rgba(26,26,46,0.12);
+    margin-bottom: 14px;
+    display: block;
+  }
+  .profile-avatar-placeholder {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem;
+    margin-bottom: 14px;
+    color: white;
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.4rem;
+  }
+  .profile-name { font-family: 'DM Serif Display', serif; font-size: 1.15rem; color: var(--ink); margin-bottom: 2px; }
+  .profile-occ { font-size: 0.8rem; color: var(--muted); margin-bottom: 12px; }
+  .profile-detail { display: flex; align-items: center; gap: 7px; font-size: 0.82rem; color: var(--muted); margin-bottom: 5px; }
+  .profile-detail strong { color: var(--ink); }
+  .profile-transparent-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: rgba(58,124,92,0.1); color: var(--success);
+    font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em;
+    padding: 3px 9px; border-radius: 20px; margin-top: 12px;
+    text-transform: uppercase;
+  }
+  .listing-card {
+    background: white;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    box-shadow: var(--card-shadow);
+    transition: transform 0.2s, box-shadow 0.2s;
+    animation: fadeUp 0.35s ease both;
+  }
+  .listing-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(26,26,46,0.13); }
+  .listing-img { width: 100%; height: 160px; object-fit: cover; background: var(--paper); display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 2rem; }
+  .listing-img img { width: 100%; height: 100%; object-fit: cover; }
+  .listing-body { padding: 18px; }
+  .listing-rent { font-family: 'DM Serif Display', serif; font-size: 1.5rem; color: var(--accent); }
+  .listing-rent span { font-size: 0.8rem; color: var(--muted); font-family: 'DM Sans', sans-serif; font-weight: 400; }
+  .listing-addr { font-size: 0.88rem; color: var(--muted); margin: 4px 0 12px; }
+  .listing-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .listing-tag { background: var(--paper); border: 1px solid var(--border); border-radius: 20px; padding: 3px 10px; font-size: 0.75rem; color: var(--muted); }
+  .empty-listings { grid-column: 1/-1; text-align: center; padding: 60px 20px; color: var(--muted); }
+  .empty-listings .big-icon { font-size: 3rem; margin-bottom: 12px; }
+</style>
+
+<script>
+// ──────────────────────────────────────────────
+//  STATE
+// ──────────────────────────────────────────────
+let properties = JSON.parse(localStorage.getItem("re_properties")) || [];
+let tenants    = JSON.parse(localStorage.getItem("re_tenants"))    || [];
+let imgDataURLs = []; // temp image storage for current form
+
+// ──────────────────────────────────────────────
+//  INIT
+// ──────────────────────────────────────────────
+document.addEventListener("DOMContentLoaded", () => {
+  renderProperties();
+  renderTenants();
+  renderListings();
+  renderProfiles();
+  updateStats();
+  setupDragDrop();
+});
+
+// ──────────────────────────────────────────────
+//  TAB SWITCHING
+// ──────────────────────────────────────────────
+function switchTab(tab, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  btn.classList.add('active');
+  if (tab === 'listings') renderListings();
+  if (tab === 'profiles') renderProfiles();
+}
+
+// ──────────────────────────────────────────────
+//  TOAST
+// ──────────────────────────────────────────────
+function toast(msg, icon = '✅') {
+  const t = document.getElementById('toast');
+  t.innerHTML = `<span>${icon}</span> ${msg}`;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ──────────────────────────────────────────────
+//  FILE PREVIEWS
+// ──────────────────────────────────────────────
+function previewImages() {
+  const files = document.getElementById('propImages').files;
+  const preview = document.getElementById('imgPreview');
+  imgDataURLs = [];
+  preview.innerHTML = '';
+  const MAX = 5;
+  const count = Math.min(files.length, MAX);
+  let loaded = 0;
+  for (let i = 0; i < count; i++) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      imgDataURLs.push(e.target.result);
+      const img = document.createElement('img');
+      img.src = e.target.result;
+      img.className = 'file-thumb';
+      preview.appendChild(img);
+      loaded++;
+    };
+    reader.readAsDataURL(files[i]);
+  }
+  if (files.length > MAX) toast(`Only first ${MAX} images kept`, '⚠️');
+}
+
+function previewPDF() {
+  const file = document.getElementById('pdfFile').files[0];
+  const prev = document.getElementById('pdfPreview');
+  if (!file) { prev.innerHTML = ''; return; }
+  if (file.type !== 'application/pdf') {
+    toast('Please upload a PDF file', '❌');
+    document.getElementById('pdfFile').value = '';
+    prev.innerHTML = '';
+    return;
+  }
+  prev.innerHTML = `<div style="margin-top:10px;display:flex;align-items:center;gap:8px;">
+    <span class="pdf-badge">PDF</span>
+    <span style="font-size:0.85rem;color:var(--muted);">${file.name}</span>
+  </div>`;
+}
+
+// ──────────────────────────────────────────────
+//  DRAG & DROP
+// ──────────────────────────────────────────────
+function setupDragDrop() {
+  ['imgZone','pdfZone'].forEach(id => {
+    const zone = document.getElementById(id);
+    if (!zone) return;
+    zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag'); });
+    zone.addEventListener('dragleave', () => zone.classList.remove('drag'));
+    zone.addEventListener('drop', e => { e.preventDefault(); zone.classList.remove('drag'); });
+  });
+}
+
+// ──────────────────────────────────────────────
+//  VALIDATION HELPER
+// ──────────────────────────────────────────────
+function getVal(id) { return document.getElementById(id).value.trim(); }
+
+function validateEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+function validatePhone(p) { return /^[\d\s\+\-]{7,15}$/.test(p); }
+
+// ──────────────────────────────────────────────
+//  ADD PROPERTY
+// ──────────────────────────────────────────────
+function addProperty() {
+  if (!document.getElementById('agreeLandlord').checked) {
+    toast('Please agree to Terms & Conditions', '⚠️'); return;
+  }
+  const address    = getVal('address');
+  const rent       = getVal('rent');
+  const bedrooms   = getVal('bedrooms');
+  const tenantType = getVal('tenantType');
+  const status     = getVal('propStatus');
+
+  if (!address || !rent || !bedrooms || !tenantType) {
+    toast('Please fill all required fields', '❌'); return;
+  }
+  if (isNaN(rent) || Number(rent) <= 0) {
+    toast('Enter a valid rent amount', '❌'); return;
+  }
+
+  const pdfInput = document.getElementById('pdfFile');
+  const pdfFile  = pdfInput.files[0];
+
+  if (!pdfFile) {
+    toast('Please upload an agreement PDF', '❌'); return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const prop = {
+      id: 'P' + Date.now(),
+      address, rent, bedrooms, tenantType, status,
+      pdf: e.target.result,
+      images: [...imgDataURLs],
+      createdAt: new Date().toLocaleDateString('en-IN')
+    };
+    properties.push(prop);
+    saveProperties();
+    renderProperties();
+    renderListings();
+    updateStats();
+    clearPropertyForm();
+    toast('Property added successfully!');
+  };
+  reader.readAsDataURL(pdfFile);
+}
+
+function previewTenantPhoto() {
+  const file = document.getElementById('tPhoto').files[0];
+  const prev = document.getElementById('tPhotoPreview');
+  if (!file) { prev.innerHTML = ''; return; }
+  const reader = new FileReader();
+  reader.onload = e => {
+    prev.innerHTML = `<img src="${e.target.result}" class="file-thumb" style="border-radius:50%;margin-top:10px;" alt="profile">`;
+  };
+  reader.readAsDataURL(file);
+}
+
+// ──────────────────────────────────────────────
+//  ADD TENANT
+// ──────────────────────────────────────────────
+function addTenant() {
+  if (!document.getElementById('agreeTenant').checked) {
+    toast('Please agree to Terms & Conditions', '⚠️'); return;
+  }
+  const name       = getVal('tName');
+  const gender     = getVal('tGender');
+  const email      = getVal('tEmail');
+  const phone      = getVal('tPhone');
+  const native     = getVal('tNative');
+  const occupation = getVal('tOccupation');
+
+  if (!name || !email || !phone || !native || !gender) {
+    toast('Please fill all required fields', '❌'); return;
+  }
+  if (!validateEmail(email)) {
+    toast('Enter a valid email address', '❌'); return;
+  }
+  if (!validatePhone(phone)) {
+    toast('Enter a valid phone number', '❌'); return;
+  }
+
+  const photoFile = document.getElementById('tPhoto').files[0];
+  if (photoFile) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      pushTenant({ name, gender, email, phone, native, occupation, photo: e.target.result });
+    };
+    reader.readAsDataURL(photoFile);
+  } else {
+    pushTenant({ name, gender, email, phone, native, occupation, photo: null });
+  }
+}
+
+function pushTenant(data) {
+  tenants.push({ id: 'T' + Date.now(), ...data, createdAt: new Date().toLocaleDateString('en-IN') });
+  saveTenants();
+  renderTenants();
+  renderProfiles();
+  clearTenantForm();
+  toast('Tenant registered successfully!');
+}
+
+// ──────────────────────────────────────────────
+//  RENDER PROPERTIES
+// ──────────────────────────────────────────────
+function renderProperties() {
+  const tbody = document.getElementById('propertyTable');
+  if (!properties.length) {
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="9">No properties added yet.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = properties.map(p => {
+    const thumb = p.images && p.images.length
+      ? `<img src="${p.images[0]}" class="prop-thumb" alt="property">`
+      : `<div class="prop-thumb-placeholder">🏠</div>`;
+    const badgeClass = p.status === 'Vacant' ? 'badge-vacant' : 'badge-occupied';
+    const pdfLink = p.pdf ? `<a href="${p.pdf}" target="_blank" style="color:var(--accent);font-size:0.8rem;font-weight:600;">View</a>` : '—';
+    return `<tr>
+      <td>${thumb}</td>
+      <td style="font-family:monospace;font-size:0.8rem;color:var(--muted);">${p.id}</td>
+      <td style="max-width:180px;font-weight:500;">${p.address}</td>
+      <td>₹${Number(p.rent).toLocaleString('en-IN')}</td>
+      <td>${p.bedrooms} BHK</td>
+      <td>${p.tenantType}</td>
+      <td><span class="badge ${badgeClass}">${p.status}</span></td>
+      <td>${pdfLink}</td>
+      <td><button class="btn btn-danger" onclick="deleteProperty('${p.id}')">Remove</button></td>
+    </tr>`;
+  }).join('');
+}
+
+// ──────────────────────────────────────────────
+//  RENDER TENANTS
+// ──────────────────────────────────────────────
+function renderTenants() {
+  const tbody = document.getElementById('tenantTable');
+  if (!tenants.length) {
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="9">No tenants registered yet.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = tenants.map(t => {
+    const avatar = t.photo
+      ? `<img src="${t.photo}" class="prop-thumb" style="border-radius:50%;" alt="${t.name}">`
+      : `<div class="prop-thumb-placeholder" style="border-radius:50%;">${t.name.charAt(0)}</div>`;
+    return `<tr>
+      <td>${avatar}</td>
+      <td style="font-family:monospace;font-size:0.8rem;color:var(--muted);">${t.id}</td>
+      <td style="font-weight:500;">${t.name}</td>
+      <td>${t.gender || '—'}</td>
+      <td>${t.native || '—'}</td>
+      <td>${t.email}</td>
+      <td>${t.phone}</td>
+      <td>${t.occupation || '—'}</td>
+      <td><button class="btn btn-danger" onclick="deleteTenant('${t.id}')">Remove</button></td>
+    </tr>`;
+  }).join('');
+}
+
+// ──────────────────────────────────────────────
+//  RENDER TENANT PROFILES (landlord view)
+// ──────────────────────────────────────────────
+function renderProfiles() {
+  const grid = document.getElementById('profilesGrid');
+  if (!grid) return;
+  const q = (document.getElementById('profileSearch')?.value || '').toLowerCase();
+  const filtered = tenants.filter(t =>
+    [t.name, t.native, t.occupation, t.gender].join(' ').toLowerCase().includes(q)
+  );
+  if (!filtered.length) {
+    grid.innerHTML = `<div style="text-align:center;padding:60px 20px;color:var(--muted);grid-column:1/-1;">
+      <div style="font-size:3rem;margin-bottom:12px;">👤</div>
+      <p>${q ? 'No tenants match your search.' : 'No tenant profiles yet.'}</p>
+    </div>`;
+    grid.className = 'profiles-grid';
+    return;
+  }
+  grid.className = 'profiles-grid';
+  grid.innerHTML = filtered.map(t => {
+    const avatarHtml = t.photo
+      ? `<img src="${t.photo}" class="profile-avatar" alt="${t.name}">`
+      : `<div class="profile-avatar-placeholder">${t.name.charAt(0).toUpperCase()}</div>`;
+    const genderIcon = { Male: '♂', Female: '♀', Other: '⚧' }[t.gender] || '👤';
+    return `<div class="profile-card" onclick="openProfile('${t.id}')">
+      ${avatarHtml}
+      <div class="profile-name">${t.name}</div>
+      <div class="profile-occ">${t.occupation || 'Occupation not specified'}</div>
+      <div class="profile-detail"><span>📍</span> <span>${t.native || '—'}</span></div>
+      <div class="profile-detail"><span>${genderIcon}</span> <span>${t.gender || '—'}</span></div>
+      <div class="profile-detail"><span>📞</span> <span>${t.phone}</span></div>
+      <div class="profile-transparent-badge">✅ Transparent Profile</div>
+    </div>`;
+  }).join('');
+}
+
+function openProfile(id) {
+  const t = tenants.find(t => t.id === id);
+  if (!t) return;
+  const modal = document.getElementById('profileModal');
+  const avatarHtml = t.photo
+    ? `<img src="${t.photo}" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid var(--paper);box-shadow:0 4px 14px rgba(26,26,46,0.15);margin-bottom:16px;" alt="${t.name}">`
+    : `<div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-family:'DM Serif Display',serif;font-size:2rem;color:white;margin-bottom:16px;">${t.name.charAt(0)}</div>`;
+  const genderIcon = { Male: '♂', Female: '♀', Other: '⚧' }[t.gender] || '👤';
+  document.getElementById('profileModalContent').innerHTML = `
+    <button onclick="closeProfile()" style="position:absolute;top:16px;right:16px;background:var(--paper);border:none;width:32px;height:32px;border-radius:50%;font-size:1rem;cursor:pointer;display:grid;place-items:center;">✕</button>
+    <div style="text-align:center;margin-bottom:24px;">
+      ${avatarHtml}
+      <div style="font-family:'DM Serif Display',serif;font-size:1.5rem;color:var(--ink);">${t.name}</div>
+      <div style="font-size:0.85rem;color:var(--muted);margin-top:2px;">${t.occupation || 'Occupation not specified'}</div>
+    </div>
+    <div style="background:var(--cream);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.88rem;">
+        <span style="color:var(--muted);font-size:0.75rem;text-transform:uppercase;letter-spacing:0.06em;font-weight:600;">Gender</span>
+        <span style="font-weight:500;">${genderIcon} ${t.gender || '—'}</span>
+      </div>
+      <div style="height:1px;background:var(--border);"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.88rem;">
+        <span style="color:var(--muted);font-size:0.75rem;text-transform:uppercase;letter-spacing:0.06em;font-weight:600;">Native</span>
+        <span style="font-weight:500;">📍 ${t.native || '—'}</span>
+      </div>
+      <div style="height:1px;background:var(--border);"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.88rem;">
+        <span style="color:var(--muted);font-size:0.75rem;text-transform:uppercase;letter-spacing:0.06em;font-weight:600;">Phone</span>
+        <span style="font-weight:500;">📞 ${t.phone}</span>
+      </div>
+      <div style="height:1px;background:var(--border);"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.88rem;">
+        <span style="color:var(--muted);font-size:0.75rem;text-transform:uppercase;letter-spacing:0.06em;font-weight:600;">Email</span>
+        <span style="font-weight:500;">✉️ ${t.email}</span>
+      </div>
+      <div style="height:1px;background:var(--border);"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.88rem;">
+        <span style="color:var(--muted);font-size:0.75rem;text-transform:uppercase;letter-spacing:0.06em;font-weight:600;">Registered</span>
+        <span style="font-weight:500;">🗓️ ${t.createdAt || '—'}</span>
+      </div>
+    </div>
+    <div style="margin-top:16px;padding:10px 14px;background:rgba(58,124,92,0.08);border-radius:8px;border-left:3px solid var(--success);font-size:0.8rem;color:var(--success);font-weight:600;">
+      ✅ This tenant's profile is transparent and verified by self-declaration.
+    </div>
+  `;
+  modal.style.display = 'flex';
+}
+
+function closeProfile() {
+  document.getElementById('profileModal').style.display = 'none';
+}
+document.getElementById('profileModal')?.addEventListener('click', function(e) {
+  if (e.target === this) closeProfile();
+});
+function renderListings() {
+  const grid = document.getElementById('listingsGrid');
+  const vacant = properties.filter(p => p.status === 'Vacant');
+  if (!vacant.length) {
+    grid.innerHTML = `<div class="empty-listings"><div class="big-icon">🏘️</div><p>No vacant properties listed yet.</p></div>`;
+    return;
+  }
+  grid.innerHTML = vacant.map(p => {
+    const imgHtml = p.images && p.images.length
+      ? `<img src="${p.images[0]}" alt="${p.address}">`
+      : `🏠`;
+    return `<div class="listing-card">
+      <div class="listing-img">${imgHtml}</div>
+      <div class="listing-body">
+        <div class="listing-rent">₹${Number(p.rent).toLocaleString('en-IN')}<span>/month</span></div>
+        <div class="listing-addr">📍 ${p.address}</div>
+        <div class="listing-tags">
+          <span class="listing-tag">${p.bedrooms} BHK</span>
+          <span class="listing-tag">${p.tenantType}</span>
+          <span class="badge badge-vacant">Vacant</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ──────────────────────────────────────────────
+//  STATS
+// ──────────────────────────────────────────────
+function updateStats() {
+  document.getElementById('stat-total').textContent    = properties.length;
+  document.getElementById('stat-vacant').textContent   = properties.filter(p => p.status === 'Vacant').length;
+  document.getElementById('stat-occupied').textContent = properties.filter(p => p.status === 'Occupied').length;
+}
+
+// ──────────────────────────────────────────────
+//  DELETE
+// ──────────────────────────────────────────────
+function deleteProperty(id) {
+  if (!confirm('Remove this property?')) return;
+  properties = properties.filter(p => p.id !== id);
+  saveProperties();
+  renderProperties();
+  renderListings();
+  updateStats();
+  toast('Property removed', '🗑️');
+}
+function deleteTenant(id) {
+  if (!confirm('Remove this tenant?')) return;
+  tenants = tenants.filter(t => t.id !== id);
+  saveTenants();
+  renderTenants();
+  renderProfiles();
+  toast('Tenant removed', '🗑️');
+}
+
+// ──────────────────────────────────────────────
+//  CLEAR FORMS
+// ──────────────────────────────────────────────
+function clearPropertyForm() {
+  ['address','rent','bedrooms'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('tenantType').value = '';
+  document.getElementById('propStatus').value = 'Vacant';
+  document.getElementById('pdfFile').value = '';
+  document.getElementById('propImages').value = '';
+  document.getElementById('imgPreview').innerHTML = '';
+  document.getElementById('pdfPreview').innerHTML = '';
+  document.getElementById('agreeLandlord').checked = false;
+  imgDataURLs = [];
+}
+function clearTenantForm() {
+  ['tName','tEmail','tPhone','tOccupation','tNative'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('tGender').value = '';
+  document.getElementById('tPhoto').value = '';
+  document.getElementById('tPhotoPreview').innerHTML = '';
+  document.getElementById('agreeTenant').checked = false;
+}
+
+// ──────────────────────────────────────────────
+//  STORAGE
+// ──────────────────────────────────────────────
+function saveProperties() { localStorage.setItem('re_properties', JSON.stringify(properties)); }
+function saveTenants()    { localStorage.setItem('re_tenants',    JSON.stringify(tenants));    }
+</script>
+</body>
+</html>
